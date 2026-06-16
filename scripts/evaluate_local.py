@@ -114,7 +114,7 @@ def main():
             # Simple check
             has_expert_zero = False
             for s in cand.get("skills") or []:
-                if "expert" in (s.get("level") or "").lower() and s.get("duration_months", 0) == 0:
+                if "expert" in (s.get("proficiency") or "").lower() and s.get("duration_months", 0) == 0:
                     has_expert_zero = True
                     break
             is_hp = has_expert_zero
