@@ -1,0 +1,31 @@
+# configs/location_weights.yaml
+# Target city definitions for candidates geolocation matching
+
+target_city: "bangalore"
+
+tier1_cities:
+  - "bangalore"
+  - "bengaluru"
+  - "pune"
+  - "noida"
+  - "delhi"
+  - "new delhi"
+  - "gurgaon"
+  - "gurugram"
+  - "hyderabad"
+  - "mumbai"
+  - "chennai"
+  - "kolkata"
+
+city_mappings:
+  bengaluru: "bangalore"
+  bangalore: "bangalore"
+  pune: "pune"
+  noida: "noida"
+  delhi: "delhi_ncr"
+  "new delhi": "delhi_ncr"
+  gurgaon: "delhi_ncr"
+  gurugram: "delhi_ncr"
+  hyderabad: "hyderabad"
+  mumbai: "mumbai"
+  chennai: "chennai"

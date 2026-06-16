@@ -1,0 +1,37 @@
+# configs/scoring_config.yaml
+# Production scoring parameters and weights for Redrob AI Ranker
+
+weights:
+  # Base Scores (Sum to 100)
+  title_alignment: 40.0         # Current title match score (max 40)
+  semantic_similarity: 30.0     # Similarity between JD and profile/career history embeddings (max 30)
+  company_quality: 15.0         # Premium/Product company tier score (max 15)
+  experience_fit: 15.0          # Experience alignment to target YoE range of 6-8 YoE (max 15)
+
+sub_components:
+  # Base heuristics subcomponents
+  retrieval_experience: 5.0     # Extra weight for search/retrieval keywords
+  ranking_experience: 5.0       # Extra weight for ranking/recommendation keywords
+  evaluation_metrics: 5.0       # Extra weight for ndcg/mrr/map keywords
+
+multipliers:
+  # Behavioral modifiers
+  notice_period:
+    0_to_30_days: 1.0
+    31_to_60_days: 0.7
+    61_to_90_days: 0.4
+    above_90_days: 0.0          # Hard exclusion multiplier
+  availability_decay:
+    active_under_180d: 1.0
+    inactive_above_180d_poor_response: 0.1  # If inactive and low response rate
+  open_to_work: 1.05            # 5% boost for OTW flags
+
+penalties:
+  honeypot_penalty: 0.0         # Disqualified if honeypot flags present (multiplied by 0.0)
+  location_mismatch: 0.8        # Slight penalty for mismatch if remote/hybrid not preferred
+
+validation:
+  target_yoe_min: 6.0
+  target_yoe_max: 9.0
+  preferred_location: "Bangalore"
+  preferred_country: "India"

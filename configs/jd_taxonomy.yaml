@@ -1,0 +1,114 @@
+# configs/jd_taxonomy.yaml
+# Taxonomy rules and keywords for JD signal extraction
+
+required_skills:
+  "embeddings": ["embeddings", "embedding-based"]
+  "retrieval": ["retrieval", "search", "dense search", "hybrid search"]
+  "ranking": ["ranking", "learning to rank", "ltr", "ranker"]
+  "llms": ["llm", "large language model", "gpt", "bert", "llama", "claude"]
+  "vector databases": ["vector database", "pinecone", "weaviate", "qdrant", "milvus", "opensearch", "elasticsearch", "faiss"]
+  "python": ["python"]
+  "evaluation frameworks": ["evaluation framework", "eval framework", "evaluation infrastructure", "offline benchmark", "ndcg", "mrr", "map", "a/b testing"]
+
+preferred_skills:
+  "lora": ["lora"]
+  "qlora": ["qlora"]
+  "peft": ["peft", "parameter-efficient"]
+  "learning-to-rank": ["learning-to-rank", "learning to rank", "ltr"]
+  "open-source": ["open-source contributions", "open source contributions", "open-source", "open source"]
+
+negative_signals:
+  "pure_research": ["pure research", "academic lab", "research-only", "academic environment"]
+  "consulting_only": ["consulting firm", "service company", "consulting company", "consulting only"]
+  "computer_vision_only": ["computer vision", "image processing", "cnn ", "object detection"]
+  "speech_only": ["speech recognition", "asr ", "text-to-speech", "audio processing"]
+  "robotics_only": ["robotics", "ros ", "control systems"]
+  "framework_enthusiast": ["langchain tutorials", "demo builder", "framework enthusiasts", "framework enthusiast"]
+  "title_chasers": ["title-chasers", "switching companies every 1.5 years", "job hopper"]
+
+target_companies:
+  positive:
+    - "product companies"
+    - "startups"
+    - "ai companies"
+    - "search companies"
+    - "recommendation companies"
+  negative:
+    - "tcs"
+    - "infosys"
+    - "wipro"
+    - "accenture"
+    - "cognizant"
+    - "capgemini"
+
+target_titles:
+  - "ai engineer"
+  - "ml engineer"
+  - "machine learning engineer"
+  - "applied scientist"
+  - "search engineer"
+  - "recommendation engineer"
+  - "ranking engineer"
+  - "nlp engineer"
+  - "retrieval engineer"
+
+behavioral_signals:
+  "startup_mindset": ["early-stage startups", "series a", "fast-paced", "founding team"]
+  "shipper_mentality": ["shipper", "shipper than toward researcher", "willing to ship", "product-engineering attitude"]
+  "product_ownership": ["own the intelligence layer", "recruiter workflows", "product workflows"]
+  "mentorship": ["mentoring the next round of hires", "mentorship", "mentoring junior"]
+  "architecture_ownership": ["long-term architecture", "driving the architecture"]
+  "cross_functional_work": ["working closely with our recruiter-experience pm", "cross-functional"]
+
+evaluation_signals:
+  "ndcg": ["ndcg"]
+  "mrr": ["mrr"]
+  "map": ["map", "mean average precision"]
+  "offline_evaluation": ["offline benchmark", "offline evaluation", "offline evaluation infrastructure"]
+  "online_evaluation": ["online evaluation", "online benchmarking", "a/b testing"]
+  "ab_testing": ["a/b testing", "ab test", "a/b testing loops"]
+  "experimentation": ["experimentation", "hypothesis testing"]
+
+experience_profile:
+  minimum: 5
+  preferred: 6
+  maximum: 9
+
+location_preferences:
+  - "Pune"
+  - "Noida"
+  - "Delhi NCR"
+  - "Mumbai"
+  - "Hyderabad"
+
+signal_weights:
+  ranking: 10
+  retrieval: 10
+  evaluation_frameworks: 9
+  embeddings: 9
+  vector_databases: 8
+  python: 8
+  startup_mindset: 7
+  product_engineering: 9
+
+hidden_intent_signals:
+  product_over_research: ["product-engineering", "early-stage startups", "willing to ship", "shipper", "google or meta", "pure research", "academic lab"]
+  shipper_over_researcher: ["shipper", "shipper than toward researcher", "willing to ship", "obviously suboptimal"]
+  production_ml_required: ["production deployment", "real users", "production experience", "deployed to real users"]
+  ranking_system_experience: ["ranking system", "ranking, retrieval, and matching", "learning to rank", "ltr"]
+  retrieval_system_experience: ["retrieval system", "hybrid search", "embeddings-based retrieval", "faiss", "pinecone", "weaviate", "qdrant", "milvus"]
+  startup_adaptability: ["early-stage startups", "series a", "change every six months", "move fast and break things", "unstable"]
+  ownership_mindset: ["own the intelligence layer", "founding team", "architecture", "mentoring", "driving"]
+  recruiting_domain_alignment: ["recruiter workflows", "recruiter", "talent intelligence", "hr-tech", "recruiting tech"]
+
+must_have_signals:
+  - "retrieval"
+  - "ranking"
+  - "production_ml"
+  - "python"
+
+nice_to_have_signals:
+  - "lora"
+  - "qlora"
+  - "hr_tech"
+  - "open_source"

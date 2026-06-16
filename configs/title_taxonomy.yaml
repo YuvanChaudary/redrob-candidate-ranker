@@ -1,0 +1,120 @@
+# configs/title_taxonomy.yaml
+# Title categories and keyword classification mapping
+
+categories:
+  - "AI Engineer"
+  - "Senior AI Engineer"
+  - "Lead AI Engineer"
+  - "Machine Learning Engineer"
+  - "Senior Machine Learning Engineer"
+  - "Applied ML Engineer"
+  - "NLP Engineer"
+  - "Senior NLP Engineer"
+  - "Search Engineer"
+  - "Recommendation Systems Engineer"
+  - "AI Research Engineer"
+  - "Data Scientist"
+  - "Senior Data Scientist"
+  - "Other"
+
+keywords:
+  "Lead AI Engineer":
+    - "lead ai"
+    - "principal ai"
+    - "head of ai"
+    - "director of ai"
+    - "vp of ai"
+  "Senior AI Engineer":
+    - "senior ai"
+    - "sr ai"
+    - "sr. ai"
+    - "staff ai"
+  "AI Engineer":
+    - "ai engineer"
+    - "ai developer"
+    - "artificial intelligence engineer"
+    - "ai specialist"
+  "Senior Machine Learning Engineer":
+    - "senior machine learning"
+    - "sr machine learning"
+    - "sr. machine learning"
+    - "staff machine learning"
+    - "senior ml"
+    - "sr ml"
+    - "sr. ml"
+    - "staff ml"
+    - "lead ml"
+    - "principal ml"
+    - "lead machine learning"
+    - "principal machine learning"
+  "Applied ML Engineer":
+    - "applied ml"
+    - "applied machine learning"
+  "Machine Learning Engineer":
+    - "machine learning engineer"
+    - "ml engineer"
+    - "machine learning developer"
+    - "ml developer"
+    - "machine learning specialist"
+  "Senior NLP Engineer":
+    - "senior nlp"
+    - "sr nlp"
+    - "sr. nlp"
+    - "staff nlp"
+    - "lead nlp"
+    - "principal nlp"
+  "NLP Engineer":
+    - "nlp engineer"
+    - "nlp developer"
+    - "natural language processing"
+  "Search Engineer":
+    - "search engineer"
+    - "information retrieval engineer"
+    - "retrieval engineer"
+    - "search ranking"
+  "Recommendation Systems Engineer":
+    - "recommendation systems"
+    - "recommender systems"
+    - "recommendation engineer"
+    - "personalization engineer"
+  "AI Research Engineer":
+    - "ai research"
+    - "machine learning research"
+    - "ml research"
+    - "research scientist"
+    - "research engineer"
+  "Senior Data Scientist":
+    - "senior data scientist"
+    - "sr data scientist"
+    - "sr. data scientist"
+    - "staff data scientist"
+    - "lead data scientist"
+    - "principal data scientist"
+  "Data Scientist":
+    - "data scientist"
+    - "data science"
+    - "applied scientist"
+
+seniority_weights:
+  lead: 5
+  principal: 5
+  director: 5
+  head: 5
+  vp: 5
+  senior: 4
+  sr: 4
+  sr.: 4
+  staff: 4
+  manager: 4
+  engineer: 3
+  scientist: 3
+  developer: 3
+  specialist: 3
+  analyst: 3
+  associate: 2
+  junior: 1
+  jr: 1
+  jr.: 1
+  intern: 1
+  apprentice: 1
+  trainee: 1

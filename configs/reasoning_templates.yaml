@@ -1,0 +1,57 @@
+# configs/reasoning_templates.yaml
+# Configuration for translating candidate signals to reasoning strings
+
+thresholds:
+  retrieval_alignment:
+    strong: 0.7
+    moderate: 0.4
+  production_ml_signal:
+    strong: 0.7
+    moderate: 0.4
+  ranking_system_signal:
+    strong: 0.7
+    moderate: 0.4
+  python_backend_ml:
+    strong: 0.5
+  startup_mindset_signal:
+    strong: 0.5
+    moderate: 0.2
+  honeypot_penalty:
+    detected: 0.1
+  research_penalty:
+    detected: 0.1
+  consulting_penalty:
+    detected: 0.1
+
+phrases:
+  retrieval_alignment:
+    name: "retrieval systems experience"
+    strong: "Strong match on retrieval systems experience"
+    moderate: "Moderate match on retrieval systems experience"
+  production_ml_signal:
+    name: "production ML deployment"
+    strong: "Demonstrated production ML deployment"
+    moderate: "Familiarity with production ML deployment"
+  ranking_system_signal:
+    name: "ranking/search systems"
+    strong: "Strong match on ranking/search systems"
+    moderate: "Experience with ranking/search systems"
+  python_backend_ml:
+    name: "Python/backend ML"
+    strong: "Demonstrated Python/backend ML skills"
+  startup_mindset_signal:
+    name: "startup ownership signals"
+    strong: "Strong startup ownership signals"
+    moderate: "Prior startup experience"
+  honeypot_penalty:
+    name: "honeypot/risk signals"
+    detected: "Honeypot/risk signals detected"
+  research_penalty:
+    name: "pure research focus"
+    detected: "Pure research focus detected"
+  consulting_penalty:
+    name: "consulting exposure"
+    detected: "Minor consulting exposure detected"
+
+final_summary_templates:
+  default: "Strong alignment with {top_signal_1} and {top_signal_2}. Matches JD requirements in {must_have_signal}, resulting in high ranking confidence."

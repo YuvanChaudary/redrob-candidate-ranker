@@ -1,0 +1,5 @@
+{
+  "embedding_model_name": "BAAI/bge-large-en-v1.5",
+  "embedding_dimension": 1024,
+  "candidate_count": 100
+}

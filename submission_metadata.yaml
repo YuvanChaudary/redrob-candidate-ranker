@@ -1,0 +1,45 @@
+team_name: "Antigravity-Ranker"
+
+primary_contact:
+  name: "Yuvan"
+  email: "yuvan@example.com"
+  phone: "+91-9999999999"
+
+team_members:
+  - name: "Yuvan"
+    email: "yuvan@example.com"
+    role: "ML Architect"
+
+github_repo: "https://github.com/yuvan/redrob_ai_ranker"
+
+sandbox_link: "https://huggingface.co/spaces/yuvan/redrob-ranker"
+
+reproduce_command: "python rank.py --candidates raw_data/candidates.jsonl --jd raw_data/job_description.txt --out outputs/submissions/final_submission.csv"
+
+compute:
+  platform: "Local PC"
+  cpu_cores: 8
+  ram_gb: 16
+  python_version: "3.13.0"
+  os: "Windows 11"
+  uses_gpu_for_inference: false
+  has_network_during_ranking: false
+  pre_computation_required: true
+  pre_computation_time_minutes: 15
+
+ai_tools_used:
+  - "Gemini"
+  - "Antigravity"
+
+ai_usage_summary: |
+  Used Antigravity agent for repository setup, architectural design, coding scripts, and testing.
+
+methodology_summary: |
+  We utilize a hybrid candidate retrieval and ranking pipeline. Candidate career histories are first precomputed into dense embeddings using BAAI/bge-large-en-v1.5 and searched via dot product similarity. The top 1000 candidates are then passed through strict heuristic filters (Stage 1) to eliminate marketing traps, IT consulting service-only profiles, and logical honeypot anomalies. Scored candidates are evaluated on skills, title alignment, company quality, tenure stability, and location fit using configurable weights, penalized for detected honeypots, and sorted deterministically to output the top 100 with factual explanations.
+
+declarations:
+  read_submission_spec: true
+  code_is_original_work: true
+  no_collusion: true
+  honeypot_check_done: true
+  reproduction_tested: true

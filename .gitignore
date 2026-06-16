@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.ipynb_checkpoints
+.venv/
+env/
+venv/
+ENV/
+
+# Large datasets and raw data
+raw_data/candidates.jsonl
+raw_data/sample_candidates.jsonl
+raw_data/sample_submission.csv
+raw_data/*.jsonl
+
+# Processed data and intermediate outputs
+processed_data/
+data/precomputed_embeddings.npy
+data/candidate_id_mapping.json
+data/job_description_embedding.npy
+data/ranking/
+data/retrieval/
+data/reasoning/
+data/submission/
+data/processed/
+
+# Outputs and logs
+outputs/
+reports/
+logs/
+*.log
+
+# IDEs
+.vscode/
+.idea/
+.DS_Store

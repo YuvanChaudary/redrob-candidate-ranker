@@ -1,0 +1,19 @@
+# configs/honeypot_rules.yaml
+# Configurations for risk scoring and anomaly indicators of candidate profiles
+
+rules:
+  max_allowed_expert_skills: 8          # Flag candidates who claim expert on more than this number of skills
+  expert_zero_months_limit: 0            # Months considered anomalous for an expert skill
+  max_timeline_gap_months: 60            # Months gap between consecutive jobs before flagging career gap
+  overlapping_months_limit: 3            # Number of months of overlap allowed between non-current jobs
+  max_logical_experience_years: 40       # Maximum years of experience before raising age-related claim anomaly
+  experience_ratio_threshold: 0.5        # Allowed fractional deviation of profile YoE compared to summed career YoE
+
+weights:
+  chronology_violation: 5.0              # e.g., start_date > end_date
+  multiple_current_jobs: 3.0             # Claiming more than 1 current job
+  expert_zero_months: 4.0                # Claiming expert on a skill with 0 duration_months
+  excessive_expert_skills: 3.0           # More than max_allowed_expert_skills
+  yoe_inconsistency: 4.0                 # Profile YoE differs from career history sum by more than threshold
+  overlapping_roles: 2.0                 # Chronological overlap of non-current roles
+  impossible_experience_claim: 5.0       # Experience years exceeds timeline span or is > max_logical_experience_years

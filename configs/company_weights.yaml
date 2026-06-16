@@ -1,0 +1,59 @@
+# configs/company_weights.yaml
+# Mappings and scores for candidate company classification
+
+tier1_companies:
+  - "google"
+  - "microsoft"
+  - "meta"
+  - "amazon"
+  - "netflix"
+  - "linkedin"
+  - "apple"
+  - "uber"
+  - "airbnb"
+  - "stripe"
+  - "salesforce"
+  - "nvidia"
+  - "openai"
+
+consulting_companies:
+  - "tcs"
+  - "tata consultancy services"
+  - "infosys"
+  - "wipro"
+  - "capgemini"
+  - "cognizant"
+  - "accenture"
+  - "hcl"
+  - "tech mahindra"
+  - "l&t"
+  - "lnt"
+  - "mindtree"
+  - "deloitte"
+  - "ey"
+  - "pwc"
+  - "kpmg"
+
+startups:
+  - "swiggy"
+  - "zomato"
+  - "meesho"
+  - "razorpay"
+  - "cred"
+  - "ola"
+  - "paytm"
+  - "sarvam"
+  - "haptik"
+  - "observe"
+  - "yellow.ai"
+  - "dunzo"
+  - "zepto"
+  - "blinkit"
+  - "ola electric"
+
+scores:
+  product_default_score: 8.0
+  service_default_score: 2.0
+  startup_default_score: 6.0
+  tier1_company_boost: 5.0
+  tier1_product_boost: 7.0
