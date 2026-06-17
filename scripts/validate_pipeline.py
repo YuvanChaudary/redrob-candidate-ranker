@@ -112,14 +112,14 @@ def main():
 
     # Step C: Detect honeypots
     print("\n[Step C] Running detect_honeypots.py on sample candidates...")
-    cmd_detect_hp = [PYTHON_EXEC, "scripts/detect_honeypots.py"]
+    cmd_detect_hp = [PYTHON_EXEC, "scripts/detect_honeypots.py", "--candidates", "raw_data/sample_candidates.jsonl"]
     success, stdout, stderr = run_command(cmd_detect_hp)
     if not success:
         sys.exit(1)
 
     # Step D: Build feature store
     print("\n[Step D] Running build_feature_store.py on sample candidates...")
-    cmd_build_fs = [PYTHON_EXEC, "scripts/build_feature_store.py"]
+    cmd_build_fs = [PYTHON_EXEC, "scripts/build_feature_store.py", "--candidates", "raw_data/sample_candidates.jsonl"]
     success, stdout, stderr = run_command(cmd_build_fs)
     if not success:
         sys.exit(1)

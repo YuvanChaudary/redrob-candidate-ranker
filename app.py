@@ -13,6 +13,133 @@ import pandas as pd
 import streamlit as st
 from typing import Dict, Any, List, Optional
 
+def convert_csv_to_jsonl(df, output_path):
+    """
+    Intelligently converts a flat CSV of candidate profiles into the structured JSONL schema
+    expected by the ranking engine.
+    """
+    import json
+    records = []
+    for idx, row in df.iterrows():
+        # Handle candidate ID
+        cid = str(row.get("candidate_id", f"CAND_9000{idx:03d}"))
+        
+        # Build nested profile dict
+        profile = {}
+        for col in ["current_title", "title", "job_title", "profile_current_title"]:
+            if col in row and pd.notna(row[col]):
+                profile["current_title"] = str(row[col])
+                break
+        for col in ["current_company", "company", "profile_current_company"]:
+            if col in row and pd.notna(row[col]):
+                profile["current_company"] = str(row[col])
+                break
+        for col in ["headline", "profile_headline"]:
+            if col in row and pd.notna(row[col]):
+                profile["headline"] = str(row[col])
+                break
+        for col in ["summary", "profile_summary"]:
+            if col in row and pd.notna(row[col]):
+                profile["summary"] = str(row[col])
+                break
+        for col in ["years_of_experience", "yoe", "experience", "profile_years_of_experience"]:
+            if col in row and pd.notna(row[col]):
+                try:
+                    profile["years_of_experience"] = float(row[col])
+                except:
+                    profile["years_of_experience"] = 0.0
+                break
+        
+        # Build nested skills list
+        skills = []
+        for col in ["skills", "skills_list", "profile_skills"]:
+            if col in row and pd.notna(row[col]):
+                val = str(row[col]).strip()
+                if val.startswith("[") and val.endswith("]"):
+                    try:
+                        skills = json.loads(val)
+                    except:
+                        pass
+                else:
+                    skill_names = [s.strip() for s in val.split(",") if s.strip()]
+                    for sname in skill_names:
+                        skills.append({
+                            "name": sname,
+                            "proficiency": "intermediate",
+                            "duration_months": 12
+                        })
+                break
+                
+        # Build career history list
+        career_history = []
+        for col in ["career_history", "history", "profile_career_history"]:
+            if col in row and pd.notna(row[col]):
+                val = str(row[col]).strip()
+                if val.startswith("[") and val.endswith("]"):
+                    try:
+                        career_history = json.loads(val)
+                    except:
+                        pass
+                break
+        if not career_history and ("current_title" in profile or "current_company" in profile):
+            yoe_months = int(profile.get("years_of_experience", 0) * 12)
+            career_history.append({
+                "title": profile.get("current_title", "Software Engineer"),
+                "company": profile.get("current_company", "Acme Corp"),
+                "start_date": "2020-01-01",
+                "end_date": None,
+                "is_current": True,
+                "duration_months": max(12, yoe_months)
+            })
+            
+        # Build redrob signals
+        signals = {}
+        for col in ["redrob_signals", "signals"]:
+            if col in row and pd.notna(row[col]):
+                val = str(row[col]).strip()
+                if val.startswith("{") and val.endswith("}"):
+                    try:
+                        signals = json.loads(val)
+                    except:
+                        pass
+                break
+        if "notice_period_days" not in signals:
+            for col in ["notice_period_days", "notice_period", "notice"]:
+                if col in row and pd.notna(row[col]):
+                    try:
+                        signals["notice_period_days"] = int(row[col])
+                    except:
+                        pass
+                    break
+            signals.setdefault("notice_period_days", 30)
+            
+        if "open_to_work_flag" not in signals:
+            for col in ["open_to_work_flag", "open_to_work", "otw"]:
+                if col in row and pd.notna(row[col]):
+                    try:
+                        signals["open_to_work_flag"] = bool(row[col])
+                    except:
+                        pass
+                    break
+            signals.setdefault("open_to_work_flag", True)
+            
+        if "recruiter_response_rate" not in signals:
+            signals["recruiter_response_rate"] = 1.0
+        if "last_active_date" not in signals:
+            signals["last_active_date"] = "2026-06-01"
+            
+        records.append({
+            "candidate_id": cid,
+            "profile": profile,
+            "skills": skills,
+            "career_history": career_history,
+            "redrob_signals": signals
+        })
+        
+    with open(output_path, "w", encoding="utf-8") as f:
+        for rec in records:
+            f.write(json.dumps(rec) + "\n")
+
 
 # ==============================================================================
 # PAGE CONFIGURATION & RICH AESTHETICS
@@ -28,7 +155,7 @@ st.markdown("""
 <style>
     /* Gradient headers */
     .gradient-text {
-        background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+        background: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         font-weight: 800;
@@ -36,41 +163,79 @@ st.markdown("""
         margin-bottom: 10px;
     }
     .subtitle-text {
-        color: #4b5563;
+        color: #94a3b8;
         font-size: 1.1rem;
         margin-bottom: 25px;
     }
     /* Cards styling */
     .premium-card {
-        background-color: #ffffff;
-        border: 1px solid #e5e7eb;
+        background-color: #1e293b;
+        border: 1px solid #334155;
         border-radius: 12px;
         padding: 20px;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
         margin-bottom: 20px;
+        color: #f8fafc;
     }
     .metric-card {
-        background: #f9fafb;
-        border-top: 4px solid #4f46e5;
+        background: #1e293b;
+        border-top: 4px solid #6366f1;
+        border-left: 1px solid #334155;
+        border-right: 1px solid #334155;
+        border-bottom: 1px solid #334155;
         border-radius: 8px;
         padding: 15px;
         text-align: center;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+    }
+    .metric-card h5 {
+        color: #94a3b8 !important;
+        margin: 0 0 5px 0 !important;
+        font-size: 0.85rem !important;
+        font-weight: 600 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.05em !important;
+    }
+    .metric-card h3 {
+        color: #f8fafc !important;
+        margin: 0 !important;
+        font-size: 1.8rem !important;
+        font-weight: 700 !important;
     }
     .explain-card {
-        background: #f8fafc;
+        background: #0f172a;
         border-left: 6px solid #06b6d4;
+        border-top: 1px solid #1e293b;
+        border-right: 1px solid #1e293b;
+        border-bottom: 1px solid #1e293b;
         border-radius: 8px;
         padding: 18px;
         margin-bottom: 15px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        color: #e2e8f0;
+    }
+    .explain-card .signal-title {
+        color: #06b6d4 !important;
+        font-weight: 700 !important;
+        font-size: 1.1rem !important;
+        margin-bottom: 10px !important;
     }
     .penalty-card {
-        background: #fff1f2;
+        background: #270f12;
         border-left: 6px solid #f43f5e;
+        border-top: 1px solid #3b1318;
+        border-right: 1px solid #3b1318;
+        border-bottom: 1px solid #3b1318;
         border-radius: 8px;
         padding: 18px;
         margin-bottom: 15px;
+        color: #fda4af;
+    }
+    .penalty-card .signal-title {
+        color: #f43f5e !important;
+        font-weight: 700 !important;
+        font-size: 1.1rem !important;
+        margin-bottom: 10px !important;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -117,6 +282,41 @@ if "elapsed_time" not in st.session_state:
 # ==============================================================================
 st.sidebar.image("https://img.icons8.com/nolan/96/artificial-intelligence.png", width=80)
 st.sidebar.markdown("### Control Center")
+
+# Ingestion Source Selection
+st.sidebar.markdown("#### Candidate Ingestion Source")
+source_type = st.sidebar.radio(
+    "Select Source:",
+    options=["Preloaded Sample Candidates", "Upload Custom Candidates File"],
+    index=0
+)
+
+custom_candidates_path = None
+
+if source_type == "Upload Custom Candidates File":
+    uploaded_file = st.sidebar.file_uploader(
+        "Upload file (.jsonl or .csv)",
+        type=["jsonl", "csv"],
+        help="Upload a candidate JSONL or flat CSV file (<= 100 profiles)."
+    )
+    if uploaded_file is not None:
+        os.makedirs("raw_data", exist_ok=True)
+        uploaded_path = "raw_data/uploaded_candidates.jsonl"
+        try:
+            if uploaded_file.name.endswith(".jsonl"):
+                # Write directly
+                with open(uploaded_path, "wb") as f:
+                    f.write(uploaded_file.getbuffer())
+                st.sidebar.success(f"Loaded: `{uploaded_file.name}`")
+                custom_candidates_path = uploaded_path
+            elif uploaded_file.name.endswith(".csv"):
+                # Convert CSV to JSONL
+                df_upload = pd.read_csv(uploaded_file)
+                convert_csv_to_jsonl(df_upload, uploaded_path)
+                st.sidebar.success(f"Converted & Loaded: `{uploaded_file.name}`")
+                custom_candidates_path = uploaded_path
+        except Exception as e:
+            st.sidebar.error(f"Error reading upload: {e}")
 
 # Run Mode Configuration
 mode = st.sidebar.selectbox(
@@ -178,15 +378,20 @@ with col_ctrl1:
         # 3. Spawn Subprocess securely (shell=False, universal_newlines=True)
         try:
             python_bin = sys.executable
-            cmd = [python_bin, "run_pipeline.py", "--mode", mode]
+            if custom_candidates_path is not None:
+                cmd = [python_bin, "run_pipeline.py", "--candidates", custom_candidates_path]
+            else:
+                cmd = [python_bin, "run_pipeline.py", "--mode", mode]
             
-            # Prevent PyTorch CPU deadlocks inside spawned Windows subprocesses
+            # Configure CPU threads dynamically based on cores for fast pipeline execution
+            import multiprocessing
+            cores = str(max(1, multiprocessing.cpu_count() - 1))
             env = os.environ.copy()
-            env["OMP_NUM_THREADS"] = "1"
-            env["MKL_NUM_THREADS"] = "1"
-            env["OPENBLAS_NUM_THREADS"] = "1"
-            env["VECLIB_MAXIMUM_THREADS"] = "1"
-            env["NUMEXPR_NUM_THREADS"] = "1"
+            env["OMP_NUM_THREADS"] = cores
+            env["MKL_NUM_THREADS"] = cores
+            env["OPENBLAS_NUM_THREADS"] = cores
+            env["VECLIB_MAXIMUM_THREADS"] = cores
+            env["NUMEXPR_NUM_THREADS"] = cores
             env["TOKENIZERS_PARALLELISM"] = "false"
             
             st.session_state.process = subprocess.Popen(

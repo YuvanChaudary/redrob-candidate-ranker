@@ -7,10 +7,6 @@ Saves the normalized embedding array to data/job_description_embedding.npy.
 import os
 import sys
 import numpy as np
-import torch
-torch.set_num_threads(1)
-torch.set_num_interop_threads(1)
-from sentence_transformers import SentenceTransformer
 
 # Add src to python path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -28,6 +24,28 @@ def main():
     print(f"Loading Job Description from: {JD_PATH}")
     jd_text = load_job_description(JD_PATH)
     
+    import hashlib
+    current_hash = hashlib.sha256(jd_text.encode('utf-8')).hexdigest()
+    hash_path = "data/job_description_hash.txt"
+    
+    if os.path.exists(OUTPUT_PATH) and os.path.exists(hash_path):
+        try:
+            with open(hash_path, "r", encoding="utf-8") as f_hash:
+                cached_hash = f_hash.read().strip()
+            if cached_hash == current_hash:
+                print("Found matching job description embedding in data/ directory. Skipping CPU vectorization phase...")
+                return
+        except Exception:
+            pass
+            
+    # Load heavy frameworks only when caching is missed
+    import torch
+    import multiprocessing
+    from sentence_transformers import SentenceTransformer
+    
+    num_cores = multiprocessing.cpu_count()
+    torch.set_num_threads(max(1, num_cores - 1))
+            
     # 1. Device Selection (GPU -> MPS -> CPU)
     if torch.cuda.is_available():
         device = "cuda"
@@ -64,6 +82,9 @@ def main():
     print(f"Saving job description embedding to: {OUTPUT_PATH}")
     np.save(OUTPUT_PATH, jd_embedding)
     
+    with open(hash_path, "w", encoding="utf-8") as f_hash:
+        f_hash.write(current_hash)
+        
     print(f"Embedding shape: {jd_embedding.shape}")
     print("Job description embedding precomputation completed successfully.")
 

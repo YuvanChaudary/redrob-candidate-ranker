@@ -29,13 +29,14 @@ def validate_submission_format(csv_path: str, valid_candidate_ids: Set[str]) -> 
         return False, errors
         
     # 3. Check row count
-    if len(df) != 100:
-        errors.append(f"Row count mismatch. Expected exactly 100 candidates, got {len(df)}")
+    expected_rows = min(100, len(valid_candidate_ids))
+    if len(df) != expected_rows:
+        errors.append(f"Row count mismatch. Expected exactly {expected_rows} candidates, got {len(df)}")
         
-    # 4. Check rank sequence (1 to 100)
+    # 4. Check rank sequence
     ranks = df["rank"].tolist()
-    if set(ranks) != set(range(1, 101)):
-        errors.append("Rank column must contain unique integers from 1 to 100.")
+    if set(ranks) != set(range(1, expected_rows + 1)):
+        errors.append(f"Rank column must contain unique integers from 1 to {expected_rows}.")
         
     # 5. Check unique candidate IDs
     ids = df["candidate_id"].tolist()

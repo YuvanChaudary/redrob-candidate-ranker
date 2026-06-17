@@ -19,19 +19,13 @@ import os
 import sys
 import json
 import numpy as np
-# pyrefly: ignore [missing-import]
-import torch
-torch.set_num_threads(1)
-torch.set_num_interop_threads(1)
 from tqdm import tqdm
-# pyrefly: ignore [missing-import]
-from sentence_transformers import SentenceTransformer
 
 # ==============================================================================
 # CONFIGURATION CONSTANTS
 # ==============================================================================
 MODEL_NAME = "BAAI/bge-large-en-v1.5"
-BATCH_SIZE = 256  # Configurable batch size to optimize GPU/CPU memory usage
+BATCH_SIZE = 32  # Optimised batch size for cache efficiency and lower CPU latency
 OUTPUT_DIR = "processed_data/embeddings"
 EMBEDDINGS_FILE = os.path.join(OUTPUT_DIR, "precomputed_embeddings.npy")
 MAPPING_FILE = os.path.join(OUTPUT_DIR, "candidate_id_mapping.json")
@@ -105,7 +99,12 @@ def extract_candidate_text(cand):
         if not summary and not parts:
             parts.append(summary)
             
-    return " ".join(parts).strip()
+    text = " ".join(parts).strip()
+    # Truncate text to 150 words to ensure it fits BGE-large sequence bounds and speeds up CPU inference
+    words = text.split()
+    if len(words) > 150:
+        text = " ".join(words[:150])
+    return text
 
 
 def main():
@@ -129,6 +128,35 @@ def main():
     
     # Create output directory if it doesn't exist
     os.makedirs(OUTPUT_DIR, exist_ok=True)
+    
+    # Cache Check
+    import hashlib
+    global current_hash, hash_path
+    try:
+        with open(candidates_path, "rb") as f_hash:
+            cand_content = f_hash.read()
+        current_hash = hashlib.sha256(cand_content).hexdigest()
+    except Exception:
+        current_hash = None
+        
+    hash_path = os.path.join(OUTPUT_DIR, "candidate_hash.txt")
+    if current_hash and os.path.exists(EMBEDDINGS_FILE) and os.path.exists(MAPPING_FILE) and os.path.exists(hash_path):
+        try:
+            with open(hash_path, "r", encoding="utf-8") as f_hash:
+                cached_hash = f_hash.read().strip()
+            if cached_hash == current_hash:
+                print("Found matching precomputed candidate embeddings in processed_data/ directory. Skipping CPU vectorization phase...")
+                return
+        except Exception:
+            pass
+
+    # Load heavy frameworks only when caching is missed
+    import torch
+    import multiprocessing
+    from sentence_transformers import SentenceTransformer
+    
+    num_cores = multiprocessing.cpu_count()
+    torch.set_num_threads(max(1, num_cores - 1))
     
     # 1. Device Selection (GPU -> MPS -> CPU)
     if torch.cuda.is_available():
@@ -254,6 +282,14 @@ def main():
     print(f"Saving metadata to: {METADATA_FILE}")
     with open(METADATA_FILE, "w", encoding="utf-8") as meta_f:
         json.dump(metadata, meta_f, indent=2)
+        
+    # Save the input candidate hash on success
+    if current_hash:
+        try:
+            with open(hash_path, "w", encoding="utf-8") as f_hash:
+                f_hash.write(current_hash)
+        except Exception:
+            pass
         
     # 6. Print Final Statistics
     print("\n" + "="*50)

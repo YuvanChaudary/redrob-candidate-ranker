@@ -91,10 +91,15 @@ def analyze_candidate_honeypots(cand: dict) -> dict:
     }
 
 def main():
-    # Detect candidates path (fallback to sample if full candidates file is not present)
-    candidates_path = "raw_data/candidates.jsonl"
+    import argparse
+    parser = argparse.ArgumentParser(description="Redrob Candidate Honeypot Detector")
+    parser.add_argument("--candidates", type=str, default="raw_data/candidates.jsonl", help="Path to candidates.jsonl")
+    args = parser.parse_args()
+    
+    candidates_path = args.candidates
     if not os.path.exists(candidates_path):
         candidates_path = "raw_data/sample_candidates.jsonl"
+        print(f"Warning: Specified candidates file not found. Falling back to: {candidates_path}")
         
     print(f"Scanning for honeypot traps in: {candidates_path}")
     

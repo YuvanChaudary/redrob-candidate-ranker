@@ -8,12 +8,22 @@ __pycache__/
 env/
 venv/
 ENV/
+.pytest_cache/
 
 # Large datasets and raw data
 raw_data/candidates.jsonl
-raw_data/sample_candidates.jsonl
-raw_data/sample_submission.csv
 raw_data/*.jsonl
+!raw_data/sample_candidates.jsonl
+raw_data/sample_submission.csv
+
+# Parquet feature stores (exceeding GitHub limit)
+**/candidate_features.parquet
+**/honeypot_flags.parquet
+
+# Block all .npy files except the small precomputed sample embeddings
+*.npy
+**/*.npy
+!data/precomputed/precomputed_embeddings.npy
 
 # Processed data and intermediate outputs
 processed_data/
