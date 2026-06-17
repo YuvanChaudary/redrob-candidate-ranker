@@ -23,12 +23,11 @@ raw_data/sample_submission.csv
 # Block all .npy files except the small precomputed sample embeddings
 *.npy
 **/*.npy
-!data/precomputed/precomputed_embeddings.npy
+!data/precomputed_embeddings.npy
+!data/candidate_id_mapping.json
 
 # Processed data and intermediate outputs
 processed_data/
-data/precomputed_embeddings.npy
-data/candidate_id_mapping.json
 data/job_description_embedding.npy
 data/ranking/
 data/retrieval/
@@ -41,8 +40,3 @@ outputs/
 reports/
 logs/
 *.log
-
-# IDEs
-.vscode/
-.idea/
-.DS_Store
